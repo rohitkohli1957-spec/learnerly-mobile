@@ -30,7 +30,7 @@ The APK is generated at:
 
 ## CI/CD
 
-GitHub Actions runs on pushes to `main` and pull requests targeting `main`. It checks formatting, runs static analysis and tests, builds a release APK, and uploads it as the `learnerly-android-apk` workflow artifact.
+GitHub Actions runs on pushes to `main` and pull requests targeting `main`. It generates the Android platform scaffold in CI, checks formatting, runs static analysis and tests, builds a release APK, and uploads it as the `learnerly-android-apk` workflow artifact.
 
 Open **Actions → Flutter CI → latest successful run → Artifacts** to download the APK.
 
