@@ -20,11 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -36,6 +31,17 @@ jobs:
           dart --version
       - name: Generate Android platform project
         run: flutter create --platforms=android --org com.learnerly --project-name learnerly_mobile .
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: |
+            android/gradle/wrapper/gradle-wrapper.properties
+            android/settings.gradle.kts
+            android/build.gradle.kts
+            android/app/build.gradle.kts
       - name: Set Android minimum SDK for YouTube player
         run: |
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts
@@ -50,9 +56,43 @@ jobs:
       - name: Run tests
         run: flutter test --coverage
       - name: Build split release APKs
-        run: flutter build apk --release --split-per-abi
+        shell: bash
+        run: |
+          set -o pipefail
+          log_file="$(mktemp)"
+          for attempt in 1 2 3; do
+            if flutter build apk --release --split-per-abi 2>&1 | tee "$log_file"; then
+              exit 0
+            fi
+            if ! grep -Eqi 'HTTP 429|status code 429|Too Many Requests' "$log_file"; then
+              exit 1
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 30))
+              echo "Maven Central rate limited this build; retrying in ${delay}s."
+              sleep "$delay"
+            fi
+          done
+          exit 1
       - name: Build Android App Bundle
-        run: flutter build appbundle --release
+        shell: bash
+        run: |
+          set -o pipefail
+          log_file="$(mktemp)"
+          for attempt in 1 2 3; do
+            if flutter build appbundle --release 2>&1 | tee "$log_file"; then
+              exit 0
+            fi
+            if ! grep -Eqi 'HTTP 429|status code 429|Too Many Requests' "$log_file"; then
+              exit 1
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 30))
+              echo "Maven Central rate limited this build; retrying in ${delay}s."
+              sleep "$delay"
+            fi
+          done
+          exit 1
       - name: Upload Android APKs
         uses: actions/upload-artifact@v4
         with:

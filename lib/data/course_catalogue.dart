@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/course.dart';
 
-const sampleVideo = 'YE7VzlLtp-4';
+const sampleVideo = 'YOJBJtIdovU';
 
 const courses = <Course>[
   Course(
@@ -21,8 +21,8 @@ const courses = <Course>[
         description:
             'Sample video: Big Buck Bunny by the Blender Foundation, licensed under CC BY 3.0.',
       ),
-      Lesson('ai-2', 'Understanding the video player', 'M7lc1UVf-VE', '8 min'),
-      Lesson('ai-3', 'Your learning checklist', 'aqz-KE-bpKQ', '6 min'),
+      Lesson('ai-2', 'Understanding the video player', sampleVideo, '8 min'),
+      Lesson('ai-3', 'Your learning checklist', sampleVideo, '6 min'),
     ],
     attribution:
         'Big Buck Bunny © Blender Foundation, CC BY 3.0. www.bigbuckbunny.org',
@@ -35,8 +35,8 @@ const courses = <Course>[
     'Intermediate',
     Color(0xFF147D9B),
     [
-      Lesson('java-1', 'Microservices introduction', 'M7lc1UVf-VE', '12 min'),
-      Lesson('java-2', 'Service boundaries', 'aqz-KE-bpKQ', '15 min'),
+      Lesson('java-1', 'Microservices introduction', sampleVideo, '12 min'),
+      Lesson('java-2', 'Service boundaries', sampleVideo, '15 min'),
     ],
   ),
   Course(
@@ -48,7 +48,7 @@ const courses = <Course>[
     Color(0xFFE58A24),
     [
       Lesson('aws-1', 'Cloud computing basics', sampleVideo, '11 min'),
-      Lesson('aws-2', 'Building blocks of AWS', 'M7lc1UVf-VE', '14 min'),
+      Lesson('aws-2', 'Building blocks of AWS', sampleVideo, '14 min'),
     ],
   ),
   Course(
@@ -59,8 +59,8 @@ const courses = <Course>[
     'Beginner',
     Color(0xFF16866C),
     [
-      Lesson('py-1', 'Python learning starter', 'aqz-KE-bpKQ', '9 min'),
-      Lesson('py-2', 'Working with data', 'M7lc1UVf-VE', '13 min'),
+      Lesson('py-1', 'Python learning starter', sampleVideo, '9 min'),
+      Lesson('py-2', 'Working with data', sampleVideo, '13 min'),
     ],
   ),
 ];
