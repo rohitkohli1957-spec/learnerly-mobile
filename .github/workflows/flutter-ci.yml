@@ -31,6 +31,11 @@ jobs:
           dart --version
       - name: Generate Android platform project
         run: flutter create --platforms=android --org com.learnerly --project-name learnerly_mobile .
+      - name: Set Android Gradle toolchain versions
+        run: |
+          sed -i 's#distributionUrl=.*#distributionUrl=https\\://services.gradle.org/distributions/gradle-9.3.1-all.zip#' android/gradle/wrapper/gradle-wrapper.properties
+          sed -i 's/id("com.android.application") version "[^"]*"/id("com.android.application") version "9.1.1"/' android/settings.gradle.kts
+          sed -i 's/id("org.jetbrains.kotlin.android") version "[^"]*"/id("org.jetbrains.kotlin.android") version "2.4.10"/' android/settings.gradle.kts
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
