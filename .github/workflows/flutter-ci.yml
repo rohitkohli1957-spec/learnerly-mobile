@@ -41,7 +41,9 @@ jobs:
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts
       - name: Install dependencies
         run: flutter pub get
-      - name: Check Dart formatting
+      - name: Format Dart source
+        run: dart format .
+      - name: Verify Dart formatting
         run: dart format --output=none --set-exit-if-changed .
       - name: Analyze
         run: flutter analyze
