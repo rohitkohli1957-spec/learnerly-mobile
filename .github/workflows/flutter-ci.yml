@@ -39,7 +39,6 @@ jobs:
       - name: Set Android minimum SDK for YouTube player
         run: |
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts
-          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/' android/app/build.gradle
       - name: Install dependencies
         run: flutter pub get
       - name: Check Dart formatting
