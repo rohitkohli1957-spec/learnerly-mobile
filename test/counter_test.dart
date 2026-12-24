@@ -7,7 +7,10 @@ void main() {
       expect(courses, isNotEmpty);
       for (final course in courses) {
         expect(course.lessons, isNotEmpty);
-        expect(course.lessons.every((lesson) => lesson.videoId.isNotEmpty), isTrue);
+        expect(
+          course.lessons.every((lesson) => lesson.videoId.isNotEmpty),
+          isTrue,
+        );
       }
     });
 

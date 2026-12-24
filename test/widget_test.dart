@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:sqflite/sqflite.dart' show databaseFactory;
-import 'package:learnerly_mobile/main.dart';
+import 'package:learnerly_mobile/app/main_shell.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-  sqfliteFfiInit();
-  databaseFactory = databaseFactoryFfi;
-
-  testWidgets('shows the guest learning dashboard and bottom navigation', (tester) async {
-    await tester.pumpWidget(const LearnerlyApp());
+  testWidgets('shows the guest learning dashboard and bottom navigation', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MainShell(completed: const {}, onComplete: (_) async {}),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Learnerly'), findsOneWidget);
