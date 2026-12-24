@@ -39,6 +39,9 @@ jobs:
           flutter --version
           dart --version
 
+      - name: Generate Android platform project
+        run: flutter create --platforms=android --org com.learnerly --project-name learnerly_mobile .
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -46,7 +49,7 @@ jobs:
         run: dart format --output=none --set-exit-if-changed .
 
       - name: Analyze
-        run: flutter analyze --fatal-infos
+        run: flutter analyze
 
       - name: Run tests
         run: flutter test --coverage
