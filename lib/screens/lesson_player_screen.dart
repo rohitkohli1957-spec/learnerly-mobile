@@ -30,8 +30,9 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     _controller = YoutubePlayerController(
       initialVideoId: widget.lesson.videoId,
       flags: const YoutubePlayerFlags(
-        autoPlay: false,
+        autoPlay: true,
         controlsVisibleAtStart: true,
+        forceHD: false,
       ),
     );
   }
@@ -43,11 +44,17 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Now learning')),
+  Widget build(BuildContext context) => YoutubePlayerBuilder(
+    player: YoutubePlayer(controller: _controller, aspectRatio: 16 / 9),
+    builder: (context, player) => OrientationBuilder(
+      builder: (context, orientation) {
+        final isLandscape = orientation == Orientation.landscape;
+        return Scaffold(
+    appBar: isLandscape ? null : AppBar(title: const Text('Now learning')),
     body: ListView(
       children: [
-        YoutubePlayer(controller: _controller, aspectRatio: 16 / 9),
+        player,
+        if (!isLandscape) ...[
         Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -139,7 +146,11 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
             ],
           ),
         ),
+        ],
       ],
+    ),
+    );
+      },
     ),
   );
 }
