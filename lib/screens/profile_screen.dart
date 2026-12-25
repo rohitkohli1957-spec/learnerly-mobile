@@ -68,9 +68,13 @@ class ProfileScreen extends StatelessWidget {
       ),
       const SizedBox(height: 20),
       Container(
-        padding: const EdgeInsets.symmetric(vertical: 24),
+        padding: const EdgeInsets.fromLTRB(20, 28, 20, 20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          gradient: const LinearGradient(
+            colors: [Color(0xFFEDE8FF), Color(0xFFF9F7FF)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
           borderRadius: BorderRadius.circular(24),
         ),
         child: Column(

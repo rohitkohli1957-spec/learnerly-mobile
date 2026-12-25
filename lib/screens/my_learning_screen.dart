@@ -35,6 +35,37 @@ class MyLearningScreen extends StatelessWidget {
         style: TextStyle(color: Colors.grey.shade700),
       ),
       const SizedBox(height: 20),
+      Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEDE8FF),
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Row(
+          children: [
+            const CircleAvatar(
+              radius: 24,
+              backgroundColor: Color(0xFF241B7A),
+              child: Icon(Icons.auto_stories_rounded, color: Colors.white),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Keep your momentum', style: TextStyle(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  Text('Continue one lesson today to reach your goal.', style: TextStyle(color: Colors.grey.shade700, fontSize: 12)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded),
+          ],
+        ),
+      ),
+      const SizedBox(height: 22),
+      const Text('In progress', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 12),
       ...courses.map(
         (course) => CourseTile(
           course: course,
