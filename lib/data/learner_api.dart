@@ -41,6 +41,60 @@ class LearnerApi {
     );
   }
 
+  Future<List<Map<String, dynamic>>> goals() async {
+    final response = await _request('GET', '/api/v1/me/goals');
+    return (response['items'] as List<dynamic>? ?? const [])
+        .cast<Map<String, dynamic>>();
+  }
+
+  Future<Map<String, dynamic>> addGoal({
+    required String type,
+    required String title,
+    String description = '',
+  }) async =>
+      _request(
+        'POST',
+        '/api/v1/me/goals',
+        body: {
+          'goal_type': type,
+          'title': title,
+          'description': description,
+        },
+      );
+
+  Future<void> bookmark(String courseId) async =>
+      _request('POST', '/api/v1/courses/$courseId/bookmark');
+
+  Future<void> removeBookmark(String courseId) async =>
+      _request('DELETE', '/api/v1/courses/$courseId/bookmark');
+
+  Future<List<String>> bookmarks() async {
+    final response = await _request('GET', '/api/v1/me/bookmarks');
+    return (response['items'] as List<dynamic>? ?? const [])
+        .map((item) => item.toString())
+        .toList();
+  }
+
+  Future<Map<String, dynamic>> addReview({
+    required String courseId,
+    required int rating,
+    String reviewText = '',
+  }) async =>
+      _request(
+        'POST',
+        '/api/v1/courses/$courseId/reviews',
+        body: {'rating': rating, 'review_text': reviewText},
+      );
+
+  Future<List<Map<String, dynamic>>> certificates() async {
+    final response = await _request('GET', '/api/v1/me/certificates');
+    return (response['items'] as List<dynamic>? ?? const [])
+        .cast<Map<String, dynamic>>();
+  }
+
+  Future<Map<String, dynamic>> issueCertificate(String courseId) async =>
+      _request('POST', '/api/v1/courses/$courseId/certificate');
+
   Future<Map<String, dynamic>> _request(
     String method,
     String path, {
