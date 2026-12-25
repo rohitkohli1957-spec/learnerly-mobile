@@ -1,15 +1,30 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'auth_store.dart';
+
 class LearnerApi {
-  LearnerApi({required this.baseUrl, required this.learnerId});
+  LearnerApi({required this.baseUrl, AuthStore? authStore})
+    : _authStore = authStore ?? const AuthStore();
 
   final String baseUrl;
-  final String learnerId;
+  final AuthStore _authStore;
+
+  Future<void> login({required String email, required String password}) async {
+    final response = await _request('POST', '/api/v1/auth/login', authenticated: false, body: {'email': email, 'password': password});
+    await _authStore.saveTokens(accessToken: response['access_token'] as String, refreshToken: response['refresh_token'] as String);
+  }
+
+  Future<void> register({required String name, required String email, required String password}) async {
+    final response = await _request('POST', '/api/v1/auth/register', authenticated: false, body: {'display_name': name, 'email': email, 'password': password});
+    await _authStore.saveTokens(accessToken: response['access_token'] as String, refreshToken: response['refresh_token'] as String);
+  }
+
+  Future<void> logout() => _authStore.clear();
 
   Future<Map<String, dynamic>> enroll(String courseId) async {
     return _request('POST', '/api/v1/courses/$courseId/enroll', headers: {
-      'Idempotency-Key': 'mobile-$learnerId-$courseId',
+      'Idempotency-Key': 'mobile-$courseId',
     });
   }
 
@@ -100,14 +115,18 @@ class LearnerApi {
     String path, {
     Map<String, String> headers = const {},
     Map<String, dynamic>? body,
+    bool authenticated = true,
   }) async {
     final client = HttpClient();
     try {
       final request = await client.openUrl(method, Uri.parse('$baseUrl$path'));
       request.headers
         ..set(HttpHeaders.acceptHeader, 'application/json')
-        ..set(HttpHeaders.contentTypeHeader, 'application/json')
-        ..set('X-Learner-Id', learnerId);
+        ..set(HttpHeaders.contentTypeHeader, 'application/json');
+      if (authenticated) {
+        final token = await _authStore.accessToken();
+        if (token != null) request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      }
       headers.forEach(request.headers.set);
       if (body != null) request.write(jsonEncode(body));
       final response = await request.close().timeout(const Duration(seconds: 12));
