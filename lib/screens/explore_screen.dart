@@ -22,43 +22,63 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   String _query = '';
+  String _category = 'All';
 
   @override
   Widget build(BuildContext context) {
     final filtered =
         widget.courses
             .where(
-              (course) => '${course.title} ${course.category} ${course.level}'
-                  .toLowerCase()
-                  .contains(_query.toLowerCase()),
+              (course) =>
+                  (_category == 'All' || course.category.contains(_category)) &&
+                  '${course.title} ${course.category} ${course.level}'
+                      .toLowerCase()
+                      .contains(_query.toLowerCase()),
             )
             .toList();
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
         const SizedBox(height: 8),
-        const Text(
-          'Explore courses',
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -.7,
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            const Text(
+              'Explore Courses',
+              style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, letterSpacing: -.7),
+            ),
+            Text('${widget.courses.length * 30}+ courses', style: TextStyle(color: Colors.grey.shade700, fontSize: 12)),
+          ],
         ),
-        const SizedBox(height: 5),
-        Text(
-          'Find your next skill to build.',
-          style: TextStyle(color: Colors.grey.shade700),
-        ),
-        const SizedBox(height: 19),
+        const SizedBox(height: 15),
         TextField(
           onChanged: (value) => setState(() => _query = value),
           decoration: const InputDecoration(
-            hintText: 'Search courses or topics',
+            hintText: 'Search courses, skills, instructors...',
             prefixIcon: Icon(Icons.search_rounded),
           ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 38,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: ['All', 'AI & Data', 'Flutter & Mobile', 'Product', 'Cloud']
+                .map(
+                  (label) => Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(label),
+                      selected: _category == label,
+                      onSelected: (_) => setState(() => _category = label),
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+        ),
+        const SizedBox(height: 12),
         if (filtered.isEmpty)
           const Padding(
             padding: EdgeInsets.only(top: 40),

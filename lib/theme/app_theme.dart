@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppTheme {
-  static const brand = Color(0xFF6248E8);
+  static const brand = Color(0xFF6D28D9);
+  static const deepBrand = Color(0xFF241B7A);
   static const ink = Color(0xFF202035);
-  static const canvas = Color(0xFFF7F6FB);
+  static const canvas = Color(0xFFFBF9FF);
 
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
@@ -27,7 +28,7 @@ abstract final class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFECE8FF),
+        indicatorColor: const Color(0xFFEAE4FF),
         elevation: 8,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
