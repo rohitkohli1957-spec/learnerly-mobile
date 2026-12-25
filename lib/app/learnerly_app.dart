@@ -21,6 +21,7 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
   bool _ready = false;
   Map<String, Object?>? _profile;
   List<Course> _courses = [];
+  Set<String> _enrolledCourseIds = {};
   late final LearnerApi _api;
 
   @override
@@ -48,6 +49,13 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
         ),
       );
       _courses = await repository.loadCourses();
+      if (_profile != null) {
+        final enrollments = await _api.enrollments();
+        _enrolledCourseIds = enrollments
+            .map((item) => item['course_id']?.toString())
+            .whereType<String>()
+            .toSet();
+      }
     } catch (error) {
       debugPrint('Could not load local progress: $error');
     }
@@ -62,6 +70,11 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
       email: user['email'] as String,
     );
     _profile = await _store.signedInProfile();
+    final enrollments = await _api.enrollments();
+    _enrolledCourseIds = enrollments
+        .map((item) => item['course_id']?.toString())
+        .whereType<String>()
+        .toSet();
     if (mounted) setState(() {});
   }
 
@@ -114,6 +127,7 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
                   onSignOut: _signOut,
                   onUpdateProfile: _updateProfile,
                   onEnroll: (courseId) async => _api.enroll(courseId),
+                  enrolledCourseIds: _enrolledCourseIds,
                 )
             : const Scaffold(body: Center(child: CircularProgressIndicator())),
   );

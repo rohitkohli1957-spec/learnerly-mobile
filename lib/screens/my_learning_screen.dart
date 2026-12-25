@@ -11,15 +11,19 @@ class MyLearningScreen extends StatelessWidget {
     required this.completed,
     required this.onComplete,
     this.onEnroll,
+    this.enrolledCourseIds = const {},
   });
 
   final Set<String> completed;
   final List<Course> courses;
   final Future<void> Function(String) onComplete;
   final Future<void> Function(String)? onEnroll;
+  final Set<String> enrolledCourseIds;
 
   @override
-  Widget build(BuildContext context) => ListView(
+  Widget build(BuildContext context) {
+    final enrolled = courses.where((course) => enrolledCourseIds.isEmpty || enrolledCourseIds.contains(course.id)).toList();
+    return ListView(
     padding: const EdgeInsets.all(20),
     children: [
       const SizedBox(height: 8),
@@ -68,7 +72,7 @@ class MyLearningScreen extends StatelessWidget {
       const SizedBox(height: 22),
       const Text('In progress', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
       const SizedBox(height: 12),
-      ...courses.map(
+      ...enrolled.map(
         (course) => CourseTile(
           course: course,
           completed: completed,
@@ -77,6 +81,7 @@ class MyLearningScreen extends StatelessWidget {
       ),
     ],
   );
+  }
 
   void _openCourse(BuildContext context, Course course) => Navigator.push(
     context,
