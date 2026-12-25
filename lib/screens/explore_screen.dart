@@ -10,11 +10,13 @@ class ExploreScreen extends StatefulWidget {
     required this.courses,
     required this.completed,
     required this.onComplete,
+    this.onEnroll,
   });
 
   final Set<String> completed;
   final List<Course> courses;
   final Future<void> Function(String) onComplete;
+  final Future<void> Function(String)? onEnroll;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -105,6 +107,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             allCourses: widget.courses,
             completed: widget.completed,
             onComplete: widget.onComplete,
+            onEnroll: widget.onEnroll,
           ),
     ),
   );

@@ -16,6 +16,7 @@ class MainShell extends StatefulWidget {
     this.profile = const {'name': 'Guest learner', 'email': ''},
     this.onSignOut,
     this.onUpdateProfile,
+    this.onEnroll,
   });
 
   final Set<String> completed;
@@ -24,6 +25,7 @@ class MainShell extends StatefulWidget {
   final Map<String, Object?> profile;
   final Future<void> Function()? onSignOut;
   final Future<void> Function(Map<String, Object?>)? onUpdateProfile;
+  final Future<void> Function(String)? onEnroll;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -40,16 +42,19 @@ class _MainShellState extends State<MainShell> {
         completed: widget.completed,
         onComplete: widget.onComplete,
         onExplore: () => setState(() => _tab = 1),
+        onEnroll: widget.onEnroll,
       ),
       ExploreScreen(
         courses: widget.courses,
         completed: widget.completed,
         onComplete: widget.onComplete,
+        onEnroll: widget.onEnroll,
       ),
       MyLearningScreen(
         courses: widget.courses,
         completed: widget.completed,
         onComplete: widget.onComplete,
+        onEnroll: widget.onEnroll,
       ),
       ProfileScreen(
         profile: widget.profile,

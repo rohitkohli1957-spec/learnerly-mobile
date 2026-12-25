@@ -10,12 +10,14 @@ class CourseDetailsScreen extends StatefulWidget {
     required this.allCourses,
     required this.completed,
     required this.onComplete,
+    this.onEnroll,
   });
 
   final Course course;
   final List<Course> allCourses;
   final Set<String> completed;
   final Future<void> Function(String) onComplete;
+  final Future<void> Function(String)? onEnroll;
 
   @override
   State<CourseDetailsScreen> createState() => _CourseDetailsScreenState();
@@ -579,7 +581,8 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
       index == 0 ? 'Getting started' : 'Core lessons';
   String _totalDuration() => '${course.lessons.length * 10} min total length';
 
-  void _startCourse() {
+  Future<void> _startCourse() async {
+    if (widget.onEnroll != null) await widget.onEnroll!(course.id);
     final nextLesson = course.lessons.cast<Lesson?>().firstWhere(
       (lesson) => lesson != null && !widget.completed.contains(lesson.id),
       orElse: () => course.lessons.isEmpty ? null : course.lessons.first,

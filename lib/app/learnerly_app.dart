@@ -113,6 +113,7 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
                   profile: _profile!,
                   onSignOut: _signOut,
                   onUpdateProfile: _updateProfile,
+                  onEnroll: (courseId) async => _api.enroll(courseId),
                 )
             : const Scaffold(body: Center(child: CircularProgressIndicator())),
   );
