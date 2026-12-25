@@ -22,6 +22,7 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
   Map<String, Object?>? _profile;
   List<Course> _courses = [];
   Set<String> _enrolledCourseIds = {};
+  Map<String, String> _enrollmentIds = {};
   late final LearnerApi _api;
 
   @override
@@ -55,6 +56,7 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
             .map((item) => item['course_id']?.toString())
             .whereType<String>()
             .toSet();
+        _enrollmentIds = {for (final item in enrollments) if (item['course_id'] != null && item['enrollment_id'] != null) item['course_id'].toString(): item['enrollment_id'].toString()};
       }
     } catch (error) {
       debugPrint('Could not load local progress: $error');
@@ -75,6 +77,7 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
         .map((item) => item['course_id']?.toString())
         .whereType<String>()
         .toSet();
+    _enrollmentIds = {for (final item in enrollments) if (item['course_id'] != null && item['enrollment_id'] != null) item['course_id'].toString(): item['enrollment_id'].toString()};
     if (mounted) setState(() {});
   }
 
@@ -98,8 +101,12 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _completeLesson(String lessonId) async {
+  Future<void> _completeLesson(String courseId, String lessonId) async {
     await _store.markComplete(lessonId);
+    final enrollmentId = _enrollmentIds[courseId];
+    if (enrollmentId != null) {
+      await _api.updateProgress(enrollmentId: enrollmentId, lessonId: lessonId, clientEventId: '${DateTime.now().microsecondsSinceEpoch}-$lessonId', clientVersion: 1, positionSeconds: 0, percentComplete: 100, isComplete: true);
+    }
     _completed = await _store.completed();
     if (mounted) setState(() {});
   }

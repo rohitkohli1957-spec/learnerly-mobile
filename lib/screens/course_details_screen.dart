@@ -16,7 +16,7 @@ class CourseDetailsScreen extends StatefulWidget {
   final Course course;
   final List<Course> allCourses;
   final Set<String> completed;
-  final Future<void> Function(String) onComplete;
+  final Future<void> Function(String, String) onComplete;
   final Future<void> Function(String)? onEnroll;
 
   @override

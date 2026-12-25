@@ -19,7 +19,7 @@ class HomeScreen extends StatelessWidget {
 
   final Set<String> completed;
   final List<Course> courses;
-  final Future<void> Function(String) onComplete;
+  final Future<void> Function(String, String) onComplete;
   final Future<void> Function(String)? onEnroll;
   final VoidCallback onExplore;
 

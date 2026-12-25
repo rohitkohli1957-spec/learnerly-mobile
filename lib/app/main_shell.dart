@@ -22,7 +22,7 @@ class MainShell extends StatefulWidget {
 
   final Set<String> completed;
   final List<Course> courses;
-  final Future<void> Function(String) onComplete;
+  final Future<void> Function(String, String) onComplete;
   final Map<String, Object?> profile;
   final Future<void> Function()? onSignOut;
   final Future<void> Function(Map<String, Object?>)? onUpdateProfile;

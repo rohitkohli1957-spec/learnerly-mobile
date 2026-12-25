@@ -14,7 +14,7 @@ class LessonPlayerScreen extends StatefulWidget {
 
   final Course course;
   final Lesson lesson;
-  final Future<void> Function(String) onComplete;
+  final Future<void> Function(String, String) onComplete;
 
   @override
   State<LessonPlayerScreen> createState() => _LessonPlayerScreenState();
@@ -100,6 +100,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                                       ? null
                                       : () async {
                                         await widget.onComplete(
+                                          widget.course.id,
                                           widget.lesson.id,
                                         );
                                         if (mounted) {

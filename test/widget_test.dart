@@ -23,7 +23,7 @@ void main() {
         home: MainShell(
           courses: courses,
           completed: const {},
-          onComplete: (_) async {},
+          onComplete: (_, __) async {},
         ),
       ),
     );
