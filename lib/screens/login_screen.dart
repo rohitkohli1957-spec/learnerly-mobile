@@ -12,13 +12,13 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _form = GlobalKey<FormState>();
-  final _name = TextEditingController();
   final _email = TextEditingController();
+  final _password = TextEditingController();
 
   @override
   void dispose() {
-    _name.dispose();
     _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
@@ -52,20 +52,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 28),
                 TextFormField(
-                  controller: _name,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Your name',
-                    prefixIcon: Icon(Icons.person_outline),
-                  ),
-                  validator:
-                      (v) =>
-                          v == null || v.trim().isEmpty
-                              ? 'Enter your name'
-                              : null,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
@@ -78,14 +64,22 @@ class _LoginScreenState extends State<LoginScreen> {
                               ? 'Enter a valid email'
                               : null,
                 ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _password,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Password',
+                    prefixIcon: Icon(Icons.lock_outline),
+                  ),
+                  validator: (v) =>
+                      v == null || v.length < 8 ? 'Use at least 8 characters' : null,
+                ),
                 const SizedBox(height: 20),
                 FilledButton(
                   onPressed: () async {
                     if (_form.currentState!.validate()) {
-                      await widget.onSignIn(
-                        _name.text.trim(),
-                        _email.text.trim(),
-                      );
+                      await widget.onSignIn(_email.text.trim(), _password.text);
                     }
                   },
                   child: const Padding(
@@ -95,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  'This demo saves your profile locally. Account verification and password sign-in require a backend.',
+                  'Your account is securely authenticated by the Learnerly backend.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: Colors.black54),
                 ),

@@ -22,6 +22,8 @@ class LearnerApi {
 
   Future<void> logout() => _authStore.clear();
 
+  Future<Map<String, dynamic>> currentUser() => _request('GET', '/api/v1/auth/me');
+
   Future<Map<String, dynamic>> enroll(String courseId) async {
     return _request('POST', '/api/v1/courses/$courseId/enroll', headers: {
       'Idempotency-Key': 'mobile-$courseId',

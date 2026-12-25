@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/progress_store.dart';
 import '../data/course_repository.dart';
+import '../data/learner_api.dart';
 import '../models/course.dart';
 import '../theme/app_theme.dart';
 import 'main_shell.dart';
@@ -20,10 +21,17 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
   bool _ready = false;
   Map<String, Object?>? _profile;
   List<Course> _courses = [];
+  late final LearnerApi _api;
 
   @override
   void initState() {
     super.initState();
+    _api = LearnerApi(
+      baseUrl: const String.fromEnvironment(
+        'API_BASE_URL',
+        defaultValue: 'http://10.0.2.2:8000',
+      ),
+    );
     _loadProgress();
   }
 
@@ -46,13 +54,19 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
     if (mounted) setState(() => _ready = true);
   }
 
-  Future<void> _signIn(String name, String email) async {
-    await _store.signIn(name: name, email: email);
+  Future<void> _signIn(String email, String password) async {
+    await _api.login(email: email, password: password);
+    final user = await _api.currentUser();
+    await _store.signIn(
+      name: user['display_name'] as String,
+      email: user['email'] as String,
+    );
     _profile = await _store.signedInProfile();
     if (mounted) setState(() {});
   }
 
   Future<void> _signOut() async {
+    await _api.logout();
     await _store.signOut();
     if (mounted) setState(() => _profile = null);
   }
