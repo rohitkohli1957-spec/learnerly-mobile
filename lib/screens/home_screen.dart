@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../data/course_catalogue.dart';
 import '../models/course.dart';
 import '../theme/app_theme.dart';
 import '../widgets/course_tile.dart';
@@ -11,24 +10,28 @@ import 'lesson_player_screen.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
+    required this.courses,
     required this.completed,
     required this.onComplete,
     required this.onExplore,
   });
 
   final Set<String> completed;
+  final List<Course> courses;
   final Future<void> Function(String) onComplete;
   final VoidCallback onExplore;
 
   @override
   Widget build(BuildContext context) {
-    final featured = courses.first;
-    final nextLesson = featured.lessons.firstWhere(
-      (lesson) => !completed.contains(lesson.id),
-      orElse: () => featured.lessons.first,
-    );
+    final featured = courses.isEmpty ? null : courses.first;
+    final nextLesson = featured?.lessons.firstOrNull;
+    final availableNextLesson =
+        featured?.lessons
+            .where((lesson) => !completed.contains(lesson.id))
+            .firstOrNull ??
+        nextLesson;
     final doneCount =
-        featured.lessons
+        (featured?.lessons ?? const <Lesson>[])
             .where((lesson) => completed.contains(lesson.id))
             .length;
 
@@ -82,22 +85,23 @@ class HomeScreen extends StatelessWidget {
           style: TextStyle(color: Colors.grey.shade700, height: 1.4),
         ),
         const SizedBox(height: 21),
-        _ContinueCard(
-          course: featured,
-          doneCount: doneCount,
-          onTap:
-              () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder:
-                      (_) => LessonPlayerScreen(
-                        course: featured,
-                        lesson: nextLesson,
-                        onComplete: onComplete,
-                      ),
+        if (featured != null && availableNextLesson != null)
+          _ContinueCard(
+            course: featured,
+            doneCount: doneCount,
+            onTap:
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder:
+                        (_) => LessonPlayerScreen(
+                          course: featured,
+                          lesson: availableNextLesson,
+                          onComplete: onComplete,
+                        ),
+                  ),
                 ),
-              ),
-        ),
+          ),
         const SizedBox(height: 25),
         SectionHeading(
           'Explore categories',
@@ -142,6 +146,7 @@ class HomeScreen extends StatelessWidget {
       builder:
           (_) => CourseDetailsScreen(
             course: course,
+            allCourses: courses,
             completed: completed,
             onComplete: onComplete,
           ),

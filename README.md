@@ -1,6 +1,6 @@
 # Learnerly Mobile
 
-Flutter learning app prototype with course discovery, course details, embedded YouTube lessons and local learning progress.
+Flutter learning app prototype with API-backed course discovery, course details, embedded YouTube lessons and local learning progress.
 
 ## Run locally
 
@@ -16,7 +16,8 @@ flutter run
 
 - Guest-first experience: no sign-in or user verification required.
 - Home, Explore, My Learning and Profile tabs.
-- Sample course catalogue and course details.
+- Course and lesson data loaded from `GET /api/v1/courses`.
+- The course catalogue is cached in SQLite and refreshed from the API at app startup; cached data is used while the API is unreachable.
 - Embedded YouTube playback through the official YouTube IFrame Player API.
 - Lesson completion stored locally in SQLite using sqflite.
 - Attribution for the Big Buck Bunny sample appears in the course details.
@@ -36,4 +37,9 @@ GitHub Actions uploads architecture-specific APKs and an AAB as artifacts. These
 
 ## Not yet connected
 
-Authentication, remote APIs, cross-device synchronization, real course content management, quizzes and production analytics.
+Authentication, remote profile and progress APIs, cross-device synchronization, quizzes and production analytics. Profile editing and lesson completion currently remain local prototype behavior.
+
+## Run with the API
+
+Start the FastAPI backend from `ElearningBackend` with `uvicorn app.main:app --reload --host 0.0.0.0 --port 8000`.
+The Android emulator uses `http://10.0.2.2:8000` by default. Override the URL for another device or host with `--dart-define=API_BASE_URL=http://<host>:8000`.

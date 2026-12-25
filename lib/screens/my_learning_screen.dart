@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../data/course_catalogue.dart';
 import '../models/course.dart';
 import '../widgets/course_tile.dart';
 import 'course_details_screen.dart';
@@ -8,11 +7,13 @@ import 'course_details_screen.dart';
 class MyLearningScreen extends StatelessWidget {
   const MyLearningScreen({
     super.key,
+    required this.courses,
     required this.completed,
     required this.onComplete,
   });
 
   final Set<String> completed;
+  final List<Course> courses;
   final Future<void> Function(String) onComplete;
 
   @override
@@ -50,6 +51,7 @@ class MyLearningScreen extends StatelessWidget {
       builder:
           (_) => CourseDetailsScreen(
             course: course,
+            allCourses: courses,
             completed: completed,
             onComplete: onComplete,
           ),

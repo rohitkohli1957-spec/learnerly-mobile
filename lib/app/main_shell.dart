@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../models/course.dart';
+
 import '../screens/explore_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/my_learning_screen.dart';
@@ -10,10 +12,18 @@ class MainShell extends StatefulWidget {
     super.key,
     required this.completed,
     required this.onComplete,
+    required this.courses,
+    this.profile = const {'name': 'Guest learner', 'email': ''},
+    this.onSignOut,
+    this.onUpdateProfile,
   });
 
   final Set<String> completed;
+  final List<Course> courses;
   final Future<void> Function(String) onComplete;
+  final Map<String, Object?> profile;
+  final Future<void> Function()? onSignOut;
+  final Future<void> Function(Map<String, Object?>)? onUpdateProfile;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -26,16 +36,26 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final pages = [
       HomeScreen(
+        courses: widget.courses,
         completed: widget.completed,
         onComplete: widget.onComplete,
         onExplore: () => setState(() => _tab = 1),
       ),
-      ExploreScreen(completed: widget.completed, onComplete: widget.onComplete),
-      MyLearningScreen(
+      ExploreScreen(
+        courses: widget.courses,
         completed: widget.completed,
         onComplete: widget.onComplete,
       ),
-      const ProfileScreen(),
+      MyLearningScreen(
+        courses: widget.courses,
+        completed: widget.completed,
+        onComplete: widget.onComplete,
+      ),
+      ProfileScreen(
+        profile: widget.profile,
+        onSignOut: widget.onSignOut ?? () async {},
+        onUpdateProfile: widget.onUpdateProfile ?? (_) async {},
+      ),
     ];
 
     return Scaffold(

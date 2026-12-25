@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../data/course_catalogue.dart';
 import '../models/course.dart';
 import '../widgets/course_tile.dart';
 import 'course_details_screen.dart';
@@ -8,11 +7,13 @@ import 'course_details_screen.dart';
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({
     super.key,
+    required this.courses,
     required this.completed,
     required this.onComplete,
   });
 
   final Set<String> completed;
+  final List<Course> courses;
   final Future<void> Function(String) onComplete;
 
   @override
@@ -25,7 +26,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   @override
   Widget build(BuildContext context) {
     final filtered =
-        courses
+        widget.courses
             .where(
               (course) => '${course.title} ${course.category} ${course.level}'
                   .toLowerCase()
@@ -81,6 +82,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       builder:
           (_) => CourseDetailsScreen(
             course: course,
+            allCourses: widget.courses,
             completed: widget.completed,
             onComplete: widget.onComplete,
           ),

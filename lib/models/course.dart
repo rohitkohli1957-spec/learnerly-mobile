@@ -14,6 +14,22 @@ class Lesson {
   final String videoId;
   final String duration;
   final String description;
+
+  factory Lesson.fromJson(Map<String, dynamic> json) => Lesson(
+    json['id'] as String,
+    json['title'] as String,
+    json['video_id'] as String,
+    json['duration'] as String,
+    description: (json['description'] as String?) ?? '',
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'title': title,
+    'video_id': videoId,
+    'duration': duration,
+    'description': description,
+  };
 }
 
 class Course {
@@ -36,4 +52,30 @@ class Course {
   final Color color;
   final List<Lesson> lessons;
   final String attribution;
+
+  factory Course.fromJson(Map<String, dynamic> json) => Course(
+    json['id'] as String,
+    json['title'] as String,
+    json['subtitle'] as String,
+    json['category'] as String,
+    json['level'] as String,
+    Color(
+      int.parse((json['color'] as String).replaceFirst('#', 'FF'), radix: 16),
+    ),
+    (json['lessons'] as List<dynamic>)
+        .map((lesson) => Lesson.fromJson(lesson as Map<String, dynamic>))
+        .toList(),
+    attribution: (json['attribution'] as String?) ?? '',
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'title': title,
+    'subtitle': subtitle,
+    'category': category,
+    'level': level,
+    'color': '#${color.toARGB32().toRadixString(16).substring(2)}',
+    'lessons': lessons.map((lesson) => lesson.toJson()).toList(),
+    'attribution': attribution,
+  };
 }

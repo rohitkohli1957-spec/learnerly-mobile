@@ -1,14 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learnerly_mobile/app/main_shell.dart';
+import 'package:learnerly_mobile/models/course.dart';
 
 void main() {
   testWidgets('shows the guest learning dashboard and bottom navigation', (
     tester,
   ) async {
+    const courses = [
+      Course(
+        'api-course',
+        'API Course',
+        'A course from the API.',
+        'Software Development',
+        'Beginner',
+        Colors.deepPurple,
+        [Lesson('lesson-1', 'Introduction', 'video123', '10 min')],
+      ),
+    ];
     await tester.pumpWidget(
       MaterialApp(
-        home: MainShell(completed: const {}, onComplete: (_) async {}),
+        home: MainShell(
+          courses: courses,
+          completed: const {},
+          onComplete: (_) async {},
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -26,6 +42,6 @@ void main() {
     await tester.tap(find.text('Explore').last);
     await tester.pumpAndSettle();
     expect(find.text('Explore courses'), findsOneWidget);
-    expect(find.text('Generative AI Foundations'), findsOneWidget);
+    expect(find.text('API Course'), findsOneWidget);
   });
 }
