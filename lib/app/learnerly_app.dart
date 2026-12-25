@@ -57,6 +57,7 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
             .whereType<String>()
             .toSet();
         _enrollmentIds = {for (final item in enrollments) if (item['course_id'] != null && item['enrollment_id'] != null) item['course_id'].toString(): item['enrollment_id'].toString()};
+        await _flushProgressQueue();
       }
     } catch (error) {
       debugPrint('Could not load local progress: $error');
@@ -105,10 +106,26 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
     await _store.markComplete(lessonId);
     final enrollmentId = _enrollmentIds[courseId];
     if (enrollmentId != null) {
-      await _api.updateProgress(enrollmentId: enrollmentId, lessonId: lessonId, clientEventId: '${DateTime.now().microsecondsSinceEpoch}-$lessonId', clientVersion: 1, positionSeconds: 0, percentComplete: 100, isComplete: true);
+      final eventId = '${DateTime.now().microsecondsSinceEpoch}-$lessonId';
+      try {
+        await _api.updateProgress(enrollmentId: enrollmentId, lessonId: lessonId, clientEventId: eventId, clientVersion: 1, positionSeconds: 0, percentComplete: 100, isComplete: true);
+      } catch (_) {
+        await _store.queueProgress(clientEventId: eventId, enrollmentId: enrollmentId, lessonId: lessonId, clientVersion: 1, positionSeconds: 0, percentComplete: 100, isComplete: true);
+      }
     }
     _completed = await _store.completed();
     if (mounted) setState(() {});
+  }
+
+  Future<void> _flushProgressQueue() async {
+    for (final item in await _store.queuedProgress()) {
+      try {
+        await _api.updateProgress(enrollmentId: item['enrollment_id']! as String, lessonId: item['lesson_id']! as String, clientEventId: item['client_event_id']! as String, clientVersion: item['client_version']! as int, positionSeconds: item['position_seconds']! as int, percentComplete: (item['percent_complete']! as num).toDouble(), isComplete: item['is_complete']! as int == 1);
+        await _store.removeQueuedProgress(item['client_event_id']! as String);
+      } catch (_) {
+        break;
+      }
+    }
   }
 
   @override

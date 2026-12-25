@@ -12,7 +12,7 @@ class ProgressStore {
     final location = path.join(await getDatabasesPath(), 'learnerly.db');
     _database = await openDatabase(
       location,
-      version: 3,
+      version: 4,
       onCreate: (db, version) async {
         await db.execute(
           'CREATE TABLE lesson_progress (lesson_id TEXT PRIMARY KEY, completed INTEGER NOT NULL, updated_at TEXT NOT NULL)',
@@ -31,6 +31,7 @@ class ProgressStore {
         await db.execute(
           'CREATE TABLE course_cache (course_id TEXT PRIMARY KEY, payload TEXT NOT NULL, cached_at TEXT NOT NULL)',
         );
+        await db.execute('CREATE TABLE progress_sync_queue (client_event_id TEXT PRIMARY KEY, enrollment_id TEXT NOT NULL, lesson_id TEXT NOT NULL, client_version INTEGER NOT NULL, position_seconds INTEGER NOT NULL, percent_complete REAL NOT NULL, is_complete INTEGER NOT NULL, created_at TEXT NOT NULL)');
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -47,6 +48,9 @@ class ProgressStore {
           await db.execute(
             'CREATE TABLE course_cache (course_id TEXT PRIMARY KEY, payload TEXT NOT NULL, cached_at TEXT NOT NULL)',
           );
+        }
+        if (oldVersion < 4) {
+          await db.execute('CREATE TABLE progress_sync_queue (client_event_id TEXT PRIMARY KEY, enrollment_id TEXT NOT NULL, lesson_id TEXT NOT NULL, client_version INTEGER NOT NULL, position_seconds INTEGER NOT NULL, percent_complete REAL NOT NULL, is_complete INTEGER NOT NULL, created_at TEXT NOT NULL)');
         }
       },
     );
@@ -67,6 +71,12 @@ class ProgressStore {
         'completed': 1,
         'updated_at': DateTime.now().toIso8601String(),
       }, conflictAlgorithm: ConflictAlgorithm.replace);
+
+  Future<void> queueProgress({required String clientEventId, required String enrollmentId, required String lessonId, required int clientVersion, required int positionSeconds, required double percentComplete, required bool isComplete}) async => _database!.insert('progress_sync_queue', {'client_event_id': clientEventId, 'enrollment_id': enrollmentId, 'lesson_id': lessonId, 'client_version': clientVersion, 'position_seconds': positionSeconds, 'percent_complete': percentComplete, 'is_complete': isComplete ? 1 : 0, 'created_at': DateTime.now().toIso8601String()}, conflictAlgorithm: ConflictAlgorithm.replace);
+
+  Future<List<Map<String, Object?>>> queuedProgress() async => _database!.query('progress_sync_queue', orderBy: 'created_at');
+
+  Future<void> removeQueuedProgress(String clientEventId) async => _database!.delete('progress_sync_queue', where: 'client_event_id = ?', whereArgs: [clientEventId]);
 
   Future<void> close() async => _database?.close();
 
