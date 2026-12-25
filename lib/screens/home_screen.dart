@@ -74,7 +74,7 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 25),
         const Text(
-          'Hello, learner 👋',
+          'Good morning! 👋',
           style: TextStyle(
             fontSize: 27,
             fontWeight: FontWeight.w900,
@@ -86,7 +86,19 @@ class HomeScreen extends StatelessWidget {
           'A little progress adds up. What will you learn today?',
           style: TextStyle(color: Colors.grey.shade700, height: 1.4),
         ),
-        const SizedBox(height: 21),
+        const SizedBox(height: 16),
+        TextField(
+          readOnly: true,
+          onTap: onExplore,
+          decoration: const InputDecoration(
+            hintText: 'What do you want to learn today?',
+            prefixIcon: Icon(Icons.search_rounded),
+            suffixIcon: Icon(Icons.tune_rounded, size: 19),
+          ),
+        ),
+        const SizedBox(height: 16),
+        _CareerBanner(onTap: onExplore),
+        const SizedBox(height: 22),
         if (featured != null && availableNextLesson != null)
           _ContinueCard(
             course: featured,
@@ -125,6 +137,23 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 24),
+        const SectionHeading('Popular categories & trending skills'),
+        const SizedBox(height: 11),
+        const Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _CategoryChip(label: 'Generative AI', icon: Icons.auto_awesome_rounded),
+            _CategoryChip(label: 'Flutter & Mobile', icon: Icons.phone_android_rounded),
+            _CategoryChip(label: 'Cloud Architecture', icon: Icons.cloud_outlined),
+            _CategoryChip(label: 'Data Analytics', icon: Icons.insights_rounded),
+          ],
+        ),
+        const SizedBox(height: 24),
+        SectionHeading('Career learning paths', action: 'Roadmaps', onTap: onExplore),
+        const SizedBox(height: 11),
+        _PathCard(title: 'AI Product Engineer', subtitle: '6 courses • 20 hours • 2 of 6 completed', icon: Icons.psychology_rounded),
+        const SizedBox(height: 24),
         SectionHeading(
           'Recommended courses',
           action: 'View all',
@@ -138,6 +167,15 @@ class HomeScreen extends StatelessWidget {
             onTap: () => _openCourse(context, course),
           ),
         ),
+        const SizedBox(height: 12),
+        const SectionHeading('Recently added', action: 'View all'),
+        const SizedBox(height: 11),
+        if (featured != null)
+          CourseTile(
+            course: featured,
+            completed: completed,
+            onTap: () => _openCourse(context, featured),
+          ),
       ],
     );
   }
@@ -153,6 +191,50 @@ class HomeScreen extends StatelessWidget {
             onComplete: onComplete,
             onEnroll: onEnroll,
           ),
+    ),
+  );
+}
+
+class _CareerBanner extends StatelessWidget {
+  const _CareerBanner({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: AppTheme.deepBrand,
+      borderRadius: BorderRadius.circular(22),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('AI CAREER PATH', style: TextStyle(color: Color(0xFFD8CFFF), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
+        const SizedBox(height: 8),
+        const Text('Build skills for your\nnext career move.', style: TextStyle(color: Colors.white, fontSize: 20, height: 1.1, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 8),
+        const Text('Curated courses to help you grow with confidence.', style: TextStyle(color: Colors.white70, fontSize: 12)),
+        const SizedBox(height: 14),
+        FilledButton(onPressed: onTap, style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppTheme.deepBrand), child: const Text('Explore path →')),
+      ],
+    ),
+  );
+}
+
+class _PathCard extends StatelessWidget {
+  const _PathCard({required this.title, required this.subtitle, required this.icon});
+  final String title;
+  final String subtitle;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+      leading: CircleAvatar(backgroundColor: const Color(0xFFECE8FF), foregroundColor: AppTheme.brand, child: Icon(icon)),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+      subtitle: Text(subtitle, style: const TextStyle(fontSize: 11)),
+      trailing: const Icon(Icons.chevron_right_rounded),
     ),
   );
 }
