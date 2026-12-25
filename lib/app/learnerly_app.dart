@@ -65,6 +65,14 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _register(String name, String email, String password) async {
+    await _api.register(name: name, email: email, password: password);
+    final user = await _api.currentUser();
+    await _store.signIn(name: user['display_name'] as String, email: user['email'] as String);
+    _profile = await _store.signedInProfile();
+    if (mounted) setState(() {});
+  }
+
   Future<void> _signOut() async {
     await _api.logout();
     await _store.signOut();
@@ -97,7 +105,7 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
     home:
         _ready
             ? _profile == null
-                ? LoginScreen(onSignIn: _signIn)
+            ? LoginScreen(onSignIn: _signIn, onRegister: _register)
                 : MainShell(
                   courses: _courses,
                   completed: _completed,
