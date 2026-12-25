@@ -41,7 +41,7 @@ void main() {
 
     await tester.tap(find.text('Explore').last);
     await tester.pumpAndSettle();
-    expect(find.text('Explore courses'), findsOneWidget);
+    expect(find.text('Explore Courses'), findsOneWidget);
     expect(find.text('API Course'), findsOneWidget);
   });
 }
