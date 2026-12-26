@@ -17,6 +17,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _registering = false;
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -75,18 +76,28 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 20),
                 FilledButton(
-                  onPressed: () async {
+                  onPressed: _submitting ? null : () async {
                     if (!_form.currentState!.validate()) return;
-                    if (_registering) {
-                      await widget.onRegister(_name.text.trim(), _email.text.trim(), _password.text);
-                    } else {
-                      await widget.onSignIn(_email.text.trim(), _password.text);
+                    setState(() => _submitting = true);
+                    try {
+                      if (_registering) {
+                        await widget.onRegister(_name.text.trim(), _email.text.trim(), _password.text);
+                      } else {
+                        await widget.onSignIn(_email.text.trim(), _password.text);
+                      }
+                    } finally {
+                      if (mounted) setState(() => _submitting = false);
                     }
                   },
-                  child: Padding(padding: const EdgeInsets.all(14), child: Text(_registering ? 'Create account' : 'Sign in')),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: _submitting
+                        ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : Text(_registering ? 'Create account' : 'Sign in'),
+                  ),
                 ),
                 TextButton(
-                  onPressed: () => setState(() => _registering = !_registering),
+                  onPressed: _submitting ? null : () => setState(() => _registering = !_registering),
                   child: Text(_registering ? 'Already have an account? Sign in' : 'New to Padhai? Create an account'),
                 ),
                 const SizedBox(height: 8),
