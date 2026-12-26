@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/course.dart';
 import '../widgets/course_tile.dart';
 import 'course_details_screen.dart';
+import '../widgets/course_horizontal_card.dart';
+import '../widgets/section_heading.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({
@@ -61,6 +63,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
             prefixIcon: Icon(Icons.search_rounded),
           ),
         ),
+        const SizedBox(height: 20),
+        const SectionHeading('Trending & Recommended'),
+        const SizedBox(height: 10),
+        if (filtered.isNotEmpty)
+          SizedBox(height: 315, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: filtered.length, separatorBuilder: (_, __) => const SizedBox(width: 12), itemBuilder: (_, index) => CourseHorizontalCard(course: filtered[index], onTap: () => _openCourse(context, filtered[index])))),
+        const SizedBox(height: 22),
+        const SectionHeading('All courses'),
         const SizedBox(height: 12),
         SizedBox(
           height: 38,
