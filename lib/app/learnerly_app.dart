@@ -21,6 +21,10 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
   bool _ready = false;
   Map<String, Object?>? _profile;
   List<Course> _courses = [];
+  List<Course> _recommendedCourses = [];
+  List<Course> _trendingCourses = [];
+  List<Course> _recentCourses = [];
+  List<Map<String, dynamic>> _enrollments = [];
   Set<String> _enrolledCourseIds = {};
   Map<String, String> _enrollmentIds = {};
   late final LearnerApi _api;
@@ -50,13 +54,25 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
         ),
       );
       _courses = await repository.loadCourses();
+      _trendingCourses = await repository.loadCourses(sort: 'trending');
+      _recentCourses = await repository.loadCourses(sort: 'recent');
       if (_profile != null) {
-        final enrollments = await _api.enrollments();
-        _enrolledCourseIds = enrollments
-            .map((item) => item['course_id']?.toString())
-            .whereType<String>()
-            .toSet();
-        _enrollmentIds = {for (final item in enrollments) if (item['course_id'] != null && item['enrollment_id'] != null) item['course_id'].toString(): item['enrollment_id'].toString()};
+        _enrollments = await _api.enrollments();
+        _enrolledCourseIds =
+            _enrollments
+                .map((item) => item['course_id']?.toString())
+                .whereType<String>()
+                .toSet();
+        _enrollmentIds = {
+          for (final item in _enrollments)
+            if (item['course_id'] != null && item['enrollment_id'] != null)
+              item['course_id'].toString(): item['enrollment_id'].toString(),
+        };
+        final recommendationIds = await _api.recommendations();
+        _recommendedCourses =
+            _courses
+                .where((course) => recommendationIds.contains(course.id))
+                .toList();
         await _flushProgressQueue();
       }
     } catch (error) {
@@ -74,18 +90,26 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
     );
     _profile = await _store.signedInProfile();
     final enrollments = await _api.enrollments();
-    _enrolledCourseIds = enrollments
-        .map((item) => item['course_id']?.toString())
-        .whereType<String>()
-        .toSet();
-    _enrollmentIds = {for (final item in enrollments) if (item['course_id'] != null && item['enrollment_id'] != null) item['course_id'].toString(): item['enrollment_id'].toString()};
+    _enrolledCourseIds =
+        enrollments
+            .map((item) => item['course_id']?.toString())
+            .whereType<String>()
+            .toSet();
+    _enrollmentIds = {
+      for (final item in enrollments)
+        if (item['course_id'] != null && item['enrollment_id'] != null)
+          item['course_id'].toString(): item['enrollment_id'].toString(),
+    };
     if (mounted) setState(() {});
   }
 
   Future<void> _register(String name, String email, String password) async {
     await _api.register(name: name, email: email, password: password);
     final user = await _api.currentUser();
-    await _store.signIn(name: user['display_name'] as String, email: user['email'] as String);
+    await _store.signIn(
+      name: user['display_name'] as String,
+      email: user['email'] as String,
+    );
     _profile = await _store.signedInProfile();
     if (mounted) setState(() {});
   }
@@ -108,9 +132,25 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
     if (enrollmentId != null) {
       final eventId = '${DateTime.now().microsecondsSinceEpoch}-$lessonId';
       try {
-        await _api.updateProgress(enrollmentId: enrollmentId, lessonId: lessonId, clientEventId: eventId, clientVersion: 1, positionSeconds: 0, percentComplete: 100, isComplete: true);
+        await _api.updateProgress(
+          enrollmentId: enrollmentId,
+          lessonId: lessonId,
+          clientEventId: eventId,
+          clientVersion: 1,
+          positionSeconds: 0,
+          percentComplete: 100,
+          isComplete: true,
+        );
       } catch (_) {
-        await _store.queueProgress(clientEventId: eventId, enrollmentId: enrollmentId, lessonId: lessonId, clientVersion: 1, positionSeconds: 0, percentComplete: 100, isComplete: true);
+        await _store.queueProgress(
+          clientEventId: eventId,
+          enrollmentId: enrollmentId,
+          lessonId: lessonId,
+          clientVersion: 1,
+          positionSeconds: 0,
+          percentComplete: 100,
+          isComplete: true,
+        );
       }
     }
     _completed = await _store.completed();
@@ -120,7 +160,15 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
   Future<void> _flushProgressQueue() async {
     for (final item in await _store.queuedProgress()) {
       try {
-        await _api.updateProgress(enrollmentId: item['enrollment_id']! as String, lessonId: item['lesson_id']! as String, clientEventId: item['client_event_id']! as String, clientVersion: item['client_version']! as int, positionSeconds: item['position_seconds']! as int, percentComplete: (item['percent_complete']! as num).toDouble(), isComplete: item['is_complete']! as int == 1);
+        await _api.updateProgress(
+          enrollmentId: item['enrollment_id']! as String,
+          lessonId: item['lesson_id']! as String,
+          clientEventId: item['client_event_id']! as String,
+          clientVersion: item['client_version']! as int,
+          positionSeconds: item['position_seconds']! as int,
+          percentComplete: (item['percent_complete']! as num).toDouble(),
+          isComplete: item['is_complete']! as int == 1,
+        );
         await _store.removeQueuedProgress(item['client_event_id']! as String);
       } catch (_) {
         break;
@@ -142,9 +190,13 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
     home:
         _ready
             ? _profile == null
-            ? LoginScreen(onSignIn: _signIn, onRegister: _register)
+                ? LoginScreen(onSignIn: _signIn, onRegister: _register)
                 : MainShell(
                   courses: _courses,
+                  recommendedCourses: _recommendedCourses,
+                  trendingCourses: _trendingCourses,
+                  recentCourses: _recentCourses,
+                  enrollments: _enrollments,
                   completed: _completed,
                   onComplete: _completeLesson,
                   profile: _profile!,

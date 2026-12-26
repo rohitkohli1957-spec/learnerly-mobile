@@ -14,6 +14,10 @@ class MainShell extends StatefulWidget {
     required this.completed,
     required this.onComplete,
     required this.courses,
+    this.recommendedCourses = const [],
+    this.trendingCourses = const [],
+    this.recentCourses = const [],
+    this.enrollments = const [],
     this.profile = const {'name': 'Guest learner', 'email': ''},
     this.onSignOut,
     this.onUpdateProfile,
@@ -23,6 +27,10 @@ class MainShell extends StatefulWidget {
 
   final Set<String> completed;
   final List<Course> courses;
+  final List<Course> recommendedCourses;
+  final List<Course> trendingCourses;
+  final List<Course> recentCourses;
+  final List<Map<String, dynamic>> enrollments;
   final Future<void> Function(String, String) onComplete;
   final Map<String, Object?> profile;
   final Future<void> Function()? onSignOut;
@@ -42,6 +50,10 @@ class _MainShellState extends State<MainShell> {
     final pages = [
       HomeScreen(
         courses: widget.courses,
+        recommendedCourses: widget.recommendedCourses,
+        trendingCourses: widget.trendingCourses,
+        recentCourses: widget.recentCourses,
+        enrollments: widget.enrollments,
         profile: widget.profile,
         completed: widget.completed,
         onComplete: widget.onComplete,

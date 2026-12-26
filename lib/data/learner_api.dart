@@ -11,23 +11,46 @@ class LearnerApi {
   final AuthStore _authStore;
 
   Future<void> login({required String email, required String password}) async {
-    final response = await _request('POST', '/api/v1/auth/login', authenticated: false, body: {'email': email, 'password': password});
-    await _authStore.saveTokens(accessToken: response['access_token'] as String, refreshToken: response['refresh_token'] as String);
+    final response = await _request(
+      'POST',
+      '/api/v1/auth/login',
+      authenticated: false,
+      body: {'email': email, 'password': password},
+    );
+    await _authStore.saveTokens(
+      accessToken: response['access_token'] as String,
+      refreshToken: response['refresh_token'] as String,
+    );
   }
 
-  Future<void> register({required String name, required String email, required String password}) async {
-    final response = await _request('POST', '/api/v1/auth/register', authenticated: false, body: {'display_name': name, 'email': email, 'password': password});
-    await _authStore.saveTokens(accessToken: response['access_token'] as String, refreshToken: response['refresh_token'] as String);
+  Future<void> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    final response = await _request(
+      'POST',
+      '/api/v1/auth/register',
+      authenticated: false,
+      body: {'display_name': name, 'email': email, 'password': password},
+    );
+    await _authStore.saveTokens(
+      accessToken: response['access_token'] as String,
+      refreshToken: response['refresh_token'] as String,
+    );
   }
 
   Future<void> logout() => _authStore.clear();
 
-  Future<Map<String, dynamic>> currentUser() => _request('GET', '/api/v1/auth/me');
+  Future<Map<String, dynamic>> currentUser() =>
+      _request('GET', '/api/v1/auth/me');
 
   Future<Map<String, dynamic>> enroll(String courseId) async {
-    return _request('POST', '/api/v1/courses/$courseId/enroll', headers: {
-      'Idempotency-Key': 'mobile-$courseId',
-    });
+    return _request(
+      'POST',
+      '/api/v1/courses/$courseId/enroll',
+      headers: {'Idempotency-Key': 'mobile-$courseId'},
+    );
   }
 
   Future<List<Map<String, dynamic>>> enrollments() async {
@@ -35,6 +58,13 @@ class LearnerApi {
     final items = response['items'];
     if (items is List<dynamic>) return items.cast<Map<String, dynamic>>();
     return response.isEmpty ? const [] : [response];
+  }
+
+  Future<List<String>> recommendations() async {
+    final response = await _request('GET', '/api/v1/me/recommendations');
+    return (response['items'] as List<dynamic>? ?? const [])
+        .map((item) => item.toString())
+        .toList();
   }
 
   Future<void> updateProgress({
@@ -69,16 +99,11 @@ class LearnerApi {
     required String type,
     required String title,
     String description = '',
-  }) async =>
-      _request(
-        'POST',
-        '/api/v1/me/goals',
-        body: {
-          'goal_type': type,
-          'title': title,
-          'description': description,
-        },
-      );
+  }) async => _request(
+    'POST',
+    '/api/v1/me/goals',
+    body: {'goal_type': type, 'title': title, 'description': description},
+  );
 
   Future<void> bookmark(String courseId) async =>
       _request('POST', '/api/v1/courses/$courseId/bookmark');
@@ -97,12 +122,11 @@ class LearnerApi {
     required String courseId,
     required int rating,
     String reviewText = '',
-  }) async =>
-      _request(
-        'POST',
-        '/api/v1/courses/$courseId/reviews',
-        body: {'rating': rating, 'review_text': reviewText},
-      );
+  }) async => _request(
+    'POST',
+    '/api/v1/courses/$courseId/reviews',
+    body: {'rating': rating, 'review_text': reviewText},
+  );
 
   Future<List<Map<String, dynamic>>> certificates() async {
     final response = await _request('GET', '/api/v1/me/certificates');
@@ -128,14 +152,20 @@ class LearnerApi {
         ..set(HttpHeaders.contentTypeHeader, 'application/json');
       if (authenticated) {
         final token = await _authStore.accessToken();
-        if (token != null) request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+        if (token != null) {
+          request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+        }
       }
       headers.forEach(request.headers.set);
       if (body != null) request.write(jsonEncode(body));
-      final response = await request.close().timeout(const Duration(seconds: 12));
+      final response = await request.close().timeout(
+        const Duration(seconds: 12),
+      );
       final payload = await response.transform(utf8.decoder).join();
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw HttpException('Learner API request failed (${response.statusCode}): $payload');
+        throw HttpException(
+          'Learner API request failed (${response.statusCode}): $payload',
+        );
       }
       if (payload.isEmpty) return <String, dynamic>{};
       final decoded = jsonDecode(payload);

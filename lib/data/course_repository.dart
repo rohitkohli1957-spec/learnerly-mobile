@@ -12,12 +12,14 @@ class CourseRepository {
   final ProgressStore _store;
   final String _baseUrl;
 
-  Future<List<Course>> loadCourses() async {
+  Future<List<Course>> loadCourses({String? sort}) async {
     try {
       final client = HttpClient();
       try {
         final request = await client.getUrl(
-          Uri.parse('$_baseUrl/api/v1/courses'),
+          Uri.parse(
+            '$_baseUrl/api/v1/courses${sort == null ? '' : '?sort=$sort'}',
+          ),
         );
         request.headers.set(HttpHeaders.acceptHeader, 'application/json');
         final response = await request.close().timeout(

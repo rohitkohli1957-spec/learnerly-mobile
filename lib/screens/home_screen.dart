@@ -11,6 +11,10 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.courses,
+    this.recommendedCourses = const [],
+    this.trendingCourses = const [],
+    this.recentCourses = const [],
+    this.enrollments = const [],
     required this.profile,
     required this.completed,
     required this.onComplete,
@@ -20,6 +24,10 @@ class HomeScreen extends StatelessWidget {
 
   final Set<String> completed;
   final List<Course> courses;
+  final List<Course> recommendedCourses;
+  final List<Course> trendingCourses;
+  final List<Course> recentCourses;
+  final List<Map<String, dynamic>> enrollments;
   final Map<String, Object?> profile;
   final Future<void> Function(String, String) onComplete;
   final Future<void> Function(String)? onEnroll;
@@ -31,14 +39,30 @@ class HomeScreen extends StatelessWidget {
         (profile['display_name'] ?? profile['name'])?.toString().trim();
     final greetingName =
         displayName == null || displayName.isEmpty ? 'learner' : displayName;
-    final featured = courses.isEmpty ? null : courses.first;
+    final enrolledIds =
+        enrollments
+            .map((item) => item['course_id']?.toString())
+            .whereType<String>()
+            .toSet();
+    final featured =
+        courses.where((course) => enrolledIds.contains(course.id)).firstOrNull;
+    final enrollment = featured == null
+        ? null
+        : enrollments.firstWhere(
+            (item) => item['course_id']?.toString() == featured.id,
+            orElse: () => <String, dynamic>{},
+          );
     final nextLesson = featured?.lessons.firstOrNull;
     final availableNextLesson =
+        featured?.lessons.where(
+            (lesson) => lesson.id == enrollment?['current_lesson_id']?.toString(),
+          ).firstOrNull ??
         featured?.lessons
             .where((lesson) => !completed.contains(lesson.id))
             .firstOrNull ??
         nextLesson;
     final doneCount =
+        (enrollment?['completed_lessons'] as num?)?.toInt() ??
         (featured?.lessons ?? const <Lesson>[])
             .where((lesson) => completed.contains(lesson.id))
             .length;
@@ -186,15 +210,15 @@ class HomeScreen extends StatelessWidget {
           onTap: onExplore,
         ),
         const SizedBox(height: 11),
-        _courseCarousel(context, courses),
+        _courseCarousel(context, recommendedCourses),
         const SizedBox(height: 12),
         const SectionHeading('Trending courses', action: 'View all'),
         const SizedBox(height: 11),
-        _courseCarousel(context, courses),
+        _courseCarousel(context, trendingCourses),
         const SizedBox(height: 12),
         const SectionHeading('Recently added', action: 'View all'),
         const SizedBox(height: 11),
-        _courseCarousel(context, courses),
+        _courseCarousel(context, recentCourses),
       ],
     );
   }
