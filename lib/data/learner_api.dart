@@ -32,8 +32,9 @@ class LearnerApi {
 
   Future<List<Map<String, dynamic>>> enrollments() async {
     final response = await _request('GET', '/api/v1/me/enrollments');
-    return (response['items'] as List<dynamic>? ?? const [])
-        .cast<Map<String, dynamic>>();
+    final items = response['items'];
+    if (items is List<dynamic>) return items.cast<Map<String, dynamic>>();
+    return response.isEmpty ? const [] : [response];
   }
 
   Future<void> updateProgress({
