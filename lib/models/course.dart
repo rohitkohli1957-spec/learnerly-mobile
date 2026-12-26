@@ -42,6 +42,7 @@ class Course {
     this.color,
     this.lessons, {
     this.attribution = '',
+    this.thumbnailUrl,
   });
 
   final String id;
@@ -52,6 +53,7 @@ class Course {
   final Color color;
   final List<Lesson> lessons;
   final String attribution;
+  final String? thumbnailUrl;
 
   factory Course.fromJson(Map<String, dynamic> json) => Course(
     json['id'] as String,
@@ -59,13 +61,12 @@ class Course {
     json['subtitle'] as String,
     json['category'] as String,
     json['level'] as String,
-    Color(
-      int.parse((json['color'] as String).replaceFirst('#', 'FF'), radix: 16),
-    ),
+    _courseColor(json['color'] as String?, json['category'] as String?),
     (json['lessons'] as List<dynamic>)
         .map((lesson) => Lesson.fromJson(lesson as Map<String, dynamic>))
         .toList(),
     attribution: (json['attribution'] as String?) ?? '',
+    thumbnailUrl: json['thumbnail_url'] as String?,
   );
 
   Map<String, Object?> toJson() => {
@@ -77,5 +78,22 @@ class Course {
     'color': '#${color.toARGB32().toRadixString(16).substring(2)}',
     'lessons': lessons.map((lesson) => lesson.toJson()).toList(),
     'attribution': attribution,
+    'thumbnail_url': thumbnailUrl,
   };
+}
+
+Color _courseColor(String? value, String? category) {
+  if (value != null && value.isNotEmpty) {
+    return Color(int.parse(value.replaceFirst('#', 'FF'), radix: 16));
+  }
+  switch (category?.toLowerCase()) {
+    case 'ai and data science':
+      return const Color(0xFF6D28D9);
+    case 'flutter and mobile':
+      return const Color(0xFF2563EB);
+    case 'cloud architecture':
+      return const Color(0xFF0F766E);
+    default:
+      return const Color(0xFF6D28D9);
+  }
 }
