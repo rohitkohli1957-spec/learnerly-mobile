@@ -7,7 +7,7 @@ void main() {
   testWidgets('shows the guest learning dashboard and bottom navigation', (
     tester,
   ) async {
-    const courses = [
+    final courses = [
       Course(
         'api-course',
         'API Course',
@@ -29,8 +29,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Learnerly'), findsOneWidget);
-    expect(find.text('Hello, learner 👋'), findsOneWidget);
+    expect(find.text('Padhai'), findsOneWidget);
+    expect(find.text('Good morning! 👋'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Recommended courses'),
