@@ -30,7 +30,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Padhai'), findsOneWidget);
-    expect(find.text('Good morning! 👋'), findsOneWidget);
+    expect(find.text('Welcome, Guest learner 👋'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Recommended courses'),
@@ -43,5 +43,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Explore Courses'), findsOneWidget);
     expect(find.text('API Course'), findsOneWidget);
+  });
+
+  testWidgets('shows the authenticated display name in the greeting', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MainShell(
+          profile: const {'display_name': 'Aarav'},
+          courses: const [],
+          completed: const {},
+          onComplete: (_, __) async {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome, Aarav 👋'), findsOneWidget);
   });
 }

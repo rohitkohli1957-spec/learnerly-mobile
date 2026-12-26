@@ -11,6 +11,7 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.courses,
+    required this.profile,
     required this.completed,
     required this.onComplete,
     this.onEnroll,
@@ -19,12 +20,17 @@ class HomeScreen extends StatelessWidget {
 
   final Set<String> completed;
   final List<Course> courses;
+  final Map<String, Object?> profile;
   final Future<void> Function(String, String) onComplete;
   final Future<void> Function(String)? onEnroll;
   final VoidCallback onExplore;
 
   @override
   Widget build(BuildContext context) {
+    final displayName =
+        (profile['display_name'] ?? profile['name'])?.toString().trim();
+    final greetingName =
+        displayName == null || displayName.isEmpty ? 'learner' : displayName;
     final featured = courses.isEmpty ? null : courses.first;
     final nextLesson = featured?.lessons.firstOrNull;
     final availableNextLesson =
@@ -73,9 +79,9 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 25),
-        const Text(
-          'Good morning! 👋',
-          style: TextStyle(
+        Text(
+          'Welcome, $greetingName 👋',
+          style: const TextStyle(
             fontSize: 27,
             fontWeight: FontWeight.w900,
             letterSpacing: -.7,
@@ -143,16 +149,36 @@ class HomeScreen extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _CategoryChip(label: 'Generative AI', icon: Icons.auto_awesome_rounded),
-            _CategoryChip(label: 'Flutter & Mobile', icon: Icons.phone_android_rounded),
-            _CategoryChip(label: 'Cloud Architecture', icon: Icons.cloud_outlined),
-            _CategoryChip(label: 'Data Analytics', icon: Icons.insights_rounded),
+            _CategoryChip(
+              label: 'Generative AI',
+              icon: Icons.auto_awesome_rounded,
+            ),
+            _CategoryChip(
+              label: 'Flutter & Mobile',
+              icon: Icons.phone_android_rounded,
+            ),
+            _CategoryChip(
+              label: 'Cloud Architecture',
+              icon: Icons.cloud_outlined,
+            ),
+            _CategoryChip(
+              label: 'Data Analytics',
+              icon: Icons.insights_rounded,
+            ),
           ],
         ),
         const SizedBox(height: 24),
-        SectionHeading('Career learning paths', action: 'Roadmaps', onTap: onExplore),
+        SectionHeading(
+          'Career learning paths',
+          action: 'Roadmaps',
+          onTap: onExplore,
+        ),
         const SizedBox(height: 11),
-        const _PathCard(title: 'AI Product Engineer', subtitle: '6 courses • 20 hours • 2 of 6 completed', icon: Icons.psychology_rounded),
+        const _PathCard(
+          title: 'AI Product Engineer',
+          subtitle: '6 courses • 20 hours • 2 of 6 completed',
+          icon: Icons.psychology_rounded,
+        ),
         const SizedBox(height: 24),
         SectionHeading(
           'Recommended courses',
@@ -179,10 +205,11 @@ class HomeScreen extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       itemCount: items.length,
       separatorBuilder: (_, __) => const SizedBox(width: 12),
-      itemBuilder: (_, index) => CourseHorizontalCard(
-        course: items[index],
-        onTap: () => _openCourse(context, items[index]),
-      ),
+      itemBuilder:
+          (_, index) => CourseHorizontalCard(
+            course: items[index],
+            onTap: () => _openCourse(context, items[index]),
+          ),
     ),
   );
 
@@ -215,20 +242,50 @@ class _CareerBanner extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('AI CAREER PATH', style: TextStyle(color: Color(0xFFD8CFFF), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
+        const Text(
+          'AI CAREER PATH',
+          style: TextStyle(
+            color: Color(0xFFD8CFFF),
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1,
+          ),
+        ),
         const SizedBox(height: 8),
-        const Text('Build skills for your\nnext career move.', style: TextStyle(color: Colors.white, fontSize: 20, height: 1.1, fontWeight: FontWeight.w900)),
+        const Text(
+          'Build skills for your\nnext career move.',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            height: 1.1,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
         const SizedBox(height: 8),
-        const Text('Curated courses to help you grow with confidence.', style: TextStyle(color: Colors.white70, fontSize: 12)),
+        const Text(
+          'Curated courses to help you grow with confidence.',
+          style: TextStyle(color: Colors.white70, fontSize: 12),
+        ),
         const SizedBox(height: 14),
-        FilledButton(onPressed: onTap, style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppTheme.deepBrand), child: const Text('Explore path →')),
+        FilledButton(
+          onPressed: onTap,
+          style: FilledButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: AppTheme.deepBrand,
+          ),
+          child: const Text('Explore path →'),
+        ),
       ],
     ),
   );
 }
 
 class _PathCard extends StatelessWidget {
-  const _PathCard({required this.title, required this.subtitle, required this.icon});
+  const _PathCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+  });
   final String title;
   final String subtitle;
   final IconData icon;
@@ -237,7 +294,11 @@ class _PathCard extends StatelessWidget {
   Widget build(BuildContext context) => Card(
     child: ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-      leading: CircleAvatar(backgroundColor: const Color(0xFFECE8FF), foregroundColor: AppTheme.brand, child: Icon(icon)),
+      leading: CircleAvatar(
+        backgroundColor: const Color(0xFFECE8FF),
+        foregroundColor: AppTheme.brand,
+        child: Icon(icon),
+      ),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
       subtitle: Text(subtitle, style: const TextStyle(fontSize: 11)),
       trailing: const Icon(Icons.chevron_right_rounded),

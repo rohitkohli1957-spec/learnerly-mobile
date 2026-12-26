@@ -42,6 +42,7 @@ class _MainShellState extends State<MainShell> {
     final pages = [
       HomeScreen(
         courses: widget.courses,
+        profile: widget.profile,
         completed: widget.completed,
         onComplete: widget.onComplete,
         onExplore: () => setState(() => _tab = 1),
