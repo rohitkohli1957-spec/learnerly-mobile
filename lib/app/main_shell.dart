@@ -6,6 +6,7 @@ import '../screens/explore_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/my_learning_screen.dart';
 import '../screens/profile_screen.dart';
+import '../screens/career_growth_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({
@@ -59,6 +60,7 @@ class _MainShellState extends State<MainShell> {
         onEnroll: widget.onEnroll,
         enrolledCourseIds: widget.enrolledCourseIds,
       ),
+      CareerGrowthScreen(onExplore: () => setState(() => _tab = 1)),
       ProfileScreen(
         profile: widget.profile,
         onSignOut: widget.onSignOut ?? () async {},
@@ -86,6 +88,11 @@ class _MainShellState extends State<MainShell> {
             icon: Icon(Icons.menu_book_outlined),
             selectedIcon: Icon(Icons.menu_book_rounded),
             label: 'My learning',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.trending_up_outlined),
+            selectedIcon: Icon(Icons.trending_up_rounded),
+            label: 'Career',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline_rounded),
