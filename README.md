@@ -1,4 +1,4 @@
-# Learnerly Mobile
+# Padhai Mobile
 
 Flutter learning app prototype with API-backed course discovery, course details, embedded YouTube lessons and local learning progress.
 

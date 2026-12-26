@@ -136,7 +136,7 @@ class _LearnerlyAppState extends State<LearnerlyApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Learnerly',
+    title: 'Padhai',
     debugShowCheckedModeBanner: false,
     theme: AppTheme.light,
     home:

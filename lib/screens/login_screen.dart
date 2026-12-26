@@ -40,7 +40,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const Icon(Icons.school_rounded, size: 58, color: AppTheme.brand),
                 const SizedBox(height: 20),
                 Text(
-                  _registering ? 'Create your Learnerly account' : 'Welcome to Learnerly',
+                  _registering ? 'Create your Padhai account' : 'Welcome to Padhai',
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w900),
                 ),
@@ -87,10 +87,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 TextButton(
                   onPressed: () => setState(() => _registering = !_registering),
-                  child: Text(_registering ? 'Already have an account? Sign in' : 'New to Learnerly? Create an account'),
+                  child: Text(_registering ? 'Already have an account? Sign in' : 'New to Padhai? Create an account'),
                 ),
                 const SizedBox(height: 8),
-                const Text('Your account is securely authenticated by the Learnerly backend.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.black54)),
+                const Text('Your account is securely authenticated by the Padhai backend.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.black54)),
               ],
             ),
           ),

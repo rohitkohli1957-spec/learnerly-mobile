@@ -57,7 +57,7 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(width: 10),
             const Expanded(
               child: Text(
-                'Learnerly',
+                'Padhai',
                 style: TextStyle(
                   fontSize: 23,
                   fontWeight: FontWeight.w900,
