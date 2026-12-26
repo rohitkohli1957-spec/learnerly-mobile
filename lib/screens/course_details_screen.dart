@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/course.dart';
 import 'lesson_player_screen.dart';
+import 'enrollment_confirmation_screen.dart';
 
 class CourseDetailsScreen extends StatefulWidget {
   const CourseDetailsScreen({
@@ -582,7 +583,13 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
   String _totalDuration() => '${course.lessons.length * 10} min total length';
 
   Future<void> _startCourse() async {
-    if (widget.onEnroll != null) await widget.onEnroll!(course.id);
+    if (widget.onEnroll != null) {
+      await widget.onEnroll!(course.id);
+      if (!mounted) return;
+      final nextLesson = course.lessons.cast<Lesson?>().firstWhere((lesson) => lesson != null && !widget.completed.contains(lesson.id), orElse: () => course.lessons.isEmpty ? null : course.lessons.first);
+      await Navigator.push(context, MaterialPageRoute(builder: (_) => EnrollmentConfirmationScreen(course: course, onContinue: () { Navigator.pop(context); if (nextLesson != null) _openLesson(nextLesson); })));
+      return;
+    }
     final nextLesson = course.lessons.cast<Lesson?>().firstWhere(
       (lesson) => lesson != null && !widget.completed.contains(lesson.id),
       orElse: () => course.lessons.isEmpty ? null : course.lessons.first,
