@@ -17,7 +17,7 @@ class CourseHorizontalCard extends StatelessWidget {
         Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [Expanded(child: Text(course.level, style: TextStyle(color: course.color, fontSize: 11, fontWeight: FontWeight.w800))), const Icon(Icons.star_rounded, size: 16, color: Colors.orange), const Text(' 4.8', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700))]),
           const SizedBox(height: 7), Text(course.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 5), Text('${course.lessons.length * 10} min • Learnerly Instructor', style: TextStyle(fontSize: 11, color: Colors.grey)),
+          const SizedBox(height: 5), Text('${course.lessons.length * 10} min • Learnerly Instructor', style: const TextStyle(fontSize: 11, color: Colors.grey)),
           const SizedBox(height: 12), SizedBox(width: double.infinity, child: FilledButton(onPressed: onTap, style: FilledButton.styleFrom(backgroundColor: AppTheme.deepBrand), child: const Text('View course'))),
         ])),
       ])),

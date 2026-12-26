@@ -152,7 +152,7 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 24),
         SectionHeading('Career learning paths', action: 'Roadmaps', onTap: onExplore),
         const SizedBox(height: 11),
-        _PathCard(title: 'AI Product Engineer', subtitle: '6 courses • 20 hours • 2 of 6 completed', icon: Icons.psychology_rounded),
+        const _PathCard(title: 'AI Product Engineer', subtitle: '6 courses • 20 hours • 2 of 6 completed', icon: Icons.psychology_rounded),
         const SizedBox(height: 24),
         SectionHeading(
           'Recommended courses',

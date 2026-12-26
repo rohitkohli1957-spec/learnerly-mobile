@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:learnerly_mobile/models/course.dart';
+import 'package:padhai_mobile/models/course.dart';
 
 void main() {
   test('parses and serializes the course API response shape', () {

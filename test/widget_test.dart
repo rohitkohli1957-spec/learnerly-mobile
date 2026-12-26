@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:learnerly_mobile/app/main_shell.dart';
-import 'package:learnerly_mobile/models/course.dart';
+import 'package:padhai_mobile/app/main_shell.dart';
+import 'package:padhai_mobile/models/course.dart';
 
 void main() {
   testWidgets('shows the guest learning dashboard and bottom navigation', (
     tester,
   ) async {
-    final courses = [
-      Course(
+    final courses = <Course>[
+      const Course(
         'api-course',
         'API Course',
         'A course from the API.',
