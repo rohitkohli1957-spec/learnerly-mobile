@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/course.dart';
 import '../theme/app_theme.dart';
-import '../widgets/course_tile.dart';
+import '../widgets/course_horizontal_card.dart';
 import '../widgets/section_heading.dart';
 import 'course_details_screen.dart';
 import 'lesson_player_screen.dart';
@@ -160,25 +160,31 @@ class HomeScreen extends StatelessWidget {
           onTap: onExplore,
         ),
         const SizedBox(height: 11),
-        ...courses.map(
-          (course) => CourseTile(
-            course: course,
-            completed: completed,
-            onTap: () => _openCourse(context, course),
-          ),
-        ),
+        _courseCarousel(context, courses),
+        const SizedBox(height: 12),
+        const SectionHeading('Trending courses', action: 'View all'),
+        const SizedBox(height: 11),
+        _courseCarousel(context, courses),
         const SizedBox(height: 12),
         const SectionHeading('Recently added', action: 'View all'),
         const SizedBox(height: 11),
-        if (featured != null)
-          CourseTile(
-            course: featured,
-            completed: completed,
-            onTap: () => _openCourse(context, featured),
-          ),
+        _courseCarousel(context, courses),
       ],
     );
   }
+
+  Widget _courseCarousel(BuildContext context, List<Course> items) => SizedBox(
+    height: 315,
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      itemCount: items.length,
+      separatorBuilder: (_, __) => const SizedBox(width: 12),
+      itemBuilder: (_, index) => CourseHorizontalCard(
+        course: items[index],
+        onTap: () => _openCourse(context, items[index]),
+      ),
+    ),
+  );
 
   void _openCourse(BuildContext context, Course course) => Navigator.push(
     context,
